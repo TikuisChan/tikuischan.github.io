@@ -1,145 +1,398 @@
 <!DOCTYPE html>
-<html>
-
+<html lang="en">
 <head>
-    <meta charset='utf-8'>
-    <title>My Portfolio</title>
-    <meta name="description" content="My first portfolio page to collect my works!">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <link rel="stylesheet" href="css/style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SK — Computational Scientist</title>
+  <meta name="description" content="SK is a Computational Scientist building AI and software solutions that turn ambiguous technical problems into reliable systems.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23161614'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='Georgia,serif' font-size='28' fill='%23f7f6f2'%3ESK%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("sk-theme");
+        if (t === "dark" || t === "light") {
+          document.documentElement.setAttribute("data-theme", t);
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/theme.js" defer></script>
 </head>
+<body id="top">
+  <a href="#main" class="skip-link">Skip to content</a>
 
-<body>
-    <header class="header">
-        <a href="#" class="logo">SK</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand" id="brand-link" aria-label="SK home">
+        <span>SK</span><span class="brand-dot" aria-hidden="true"></span>
+      </a>
 
-        <input class="menu-btn" type="checkbox" id="menu-btn" />
+      <div class="header-right">
+        <nav class="site-nav" aria-label="Primary navigation">
+          <a href="#work" class="nav-link" id="nav-work">Work</a>
+          <a href="#about" class="nav-link" id="nav-about">About</a>
+          <a href="./toy-projects.html" class="nav-link" id="nav-toy-projects">Toy Projects</a>
+        </nav>
 
-        <label class="menu-icon" for="menu-btn"><span class="navicon"></span></label>
-
-            <ul class="menu">
-                <li><a href="#home">Home</a></li>
-                <li><a href="#projects">Porjects</a></li>
-                <li><a href="#blog">Blogs</a></li>
-                <li><a href="#">About</a></li>
-            </ul>
-    </header>
-    <div class="container">
-        <div class="home" id="home">
-            <div class="banner">
-                <div class="banner-box">
-                    <div class="banner-big">Hi!<br>This is SK</div>
-                    <div class="banner-small">A Biophysicist and self taught Data Scientist</div>
-                </div>
-            </div>
-        </div>
-
-
-        <div class="projects" id="projects">
-            <div class="title-wrapper">
-                <div class="title"><h1>Portfolio</h1></div>
-                <div class="title-content"><h2>學習時/閒時做的 side projects。</h2></div>
-            </div>
-
-            <div class="projects-items-wrapper">
-                <!-- add projects here -->
-                <div class="projects-item-wrapper">
-                    <div class="project-img-background" style="background-image:url(./img/legco_bg.jpg)"></div>
-
-                    <div class="img-text-wrapper">
-
-                        <div class="logo-wrapper">
-                            <div class="project-logo"><a href="https://tikuischan.github.io/LegcoStat/"><h2>LegcoStat6</h2></a></div>
-                        </div>
-                        <div class="subtitle">
-                            對香港立法會的公開資料庫裡的第六屆立法會紀錄（2016 - 2020）進行數據分析。
-                        </div>
-
-                    </div>
-                </div>
-                <!-- add projects here -->
-                <div class="projects-item-wrapper">
-                    <div class="project-img-background" style="background-image:url(./img/blackjack_bg.jpg)"></div>
-
-                    <div class="img-text-wrapper">
-                        <div class="logo-wrapper">
-                            <div class="project-logo"><a href="https://github.com/TikuisChan/BlackJack.py"><h2>BlackJack</h2></a></div>
-                        </div>
-                        <div class="subtitle">
-                            初學編程時必定會做的小課題：以 Python3 編寫 21 點小遊戲。
-                        </div>
-                    </div>
-                </div>
-                <!-- add projects here -->
-                <div class="projects-item-wrapper">
-                    <div class="project-img-background" style="background-image:url(./img/rps.jpg)"></div>
-
-                    <div class="img-text-wrapper">
-                        <div class="logo-wrapper">
-                            <div class="project-logo"><a href="./rps/rps.html"><h2>Rock Paper Scissors!</h2></a></div>
-                        </div>
-                        <div class="subtitle">
-                            Rock Paper Scissors mini game by JavaScript.
-                        </div>
-                    </div>
-                </div>
-                <!-- add projects here -->
-                <div class="projects-item-wrapper">
-                    <div class="project-img-background" style="background-image:url(./img/mahjong.jpg)"></div>
-
-                    <div class="img-text-wrapper">
-                        <div class="logo-wrapper">
-                            <div class="project-logo"><a href="./mahjong/index.html"><h2>Mahjong Recorder</h2></a></div>
-                        </div>
-                        <div class="subtitle">
-                            Mahjong recorder by JavaScript.
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-        </div>
-
-        <div class="blogs" id="blog">
-            <div class="title-wrapper">
-                <div class="title"><h1>Blogs</h1></div>
-                <div class="title-content"><h2>我的 Python 及 Data Science 學習小筆記。</h2></div>
-            </div>
-            <div class="blogs-items-wrapper">
-                <!-- add blogs here -->
-                <div class="blogs-item-wrapper">
-                    <div class="blogs-img-background" style="background-image:url(./img/std.jpg)"></div>
-                    <div class="img-text-wrapper">
-                        <div class="logo-wrapper">
-                            <div class="blogs-logo"><a href="./blog/linear_regression.html"><h2>Student Preformances Dataset</h2></a></div>
-                        </div>
-                        <div class="subtitle">
-                            A beginner exercise on Linear Regression.
-                        </div>
-                    </div>
-                </div>
-                <!-- add blogs here -->
-                <div class="blogs-item-wrapper">
-                    <div class="blogs-img-background" style="background-image:url(./img/python_logo.png)"></div>
-                    <div class="img-text-wrapper">
-                        <div class="logo-wrapper">
-                            <div class="blogs-logo"><a href="./blog/BasicPython01.html"><h2>Basic Python</h2></a></div>
-                        </div>
-                        <div class="subtitle">
-                            How I learn python by doing a single project.
-                        </div>
-                    </div>
-                </div>
-                <!-- add blogs here -->
-
-            </div>
-
-        </div>
-
-<!--         <div class="contact">
-        </div> -->
-
+        <button
+          type="button"
+          class="theme-toggle"
+          id="theme-toggle"
+          aria-label="Switch color theme"
+          aria-pressed="false"
+        >
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+        </button>
+      </div>
     </div>
+  </header>
+
+  <main id="main">
+    <!-- Hero -->
+    <section class="hero" aria-labelledby="hero-heading">
+      <div class="container hero-grid">
+        <div>
+          <p class="eyebrow">SK · Portfolio</p>
+          <h1 class="hero-title" id="hero-heading">Computational Scientist</h1>
+          <p class="hero-lead">
+            I build AI and software solutions for clients — turning ambiguous
+            technical problems into dependable, production-ready systems.
+          </p>
+          <div class="hero-actions">
+            <a href="#work" class="btn btn-primary" id="cta-view-work">
+              <span>View work</span>
+              <span class="arrow-right" aria-hidden="true">↓</span>
+            </a>
+            <a
+              href="https://github.com/TikuisChan"
+              class="btn btn-secondary"
+              id="cta-github"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span>GitHub</span>
+              <span class="btn-arrow" aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </div>
+
+        <dl class="hero-index" aria-label="Profile overview">
+          <div class="hero-index-row">
+            <dt>Role</dt>
+            <dd>Computational Scientist</dd>
+          </div>
+          <div class="hero-index-row">
+            <dt>Focus</dt>
+            <dd>Applied AI &amp; software solutions</dd>
+          </div>
+          <div class="hero-index-row">
+            <dt>Background</dt>
+            <dd>Biophysics to applied ML</dd>
+          </div>
+          <div class="hero-index-row">
+            <dt>Toy Projects</dt>
+            <dd>
+              <a href="./toy-projects.html" class="text-link" id="hero-toy-projects-link">
+                <span>Experiments &amp; demos</span>
+                <span class="arrow-right" aria-hidden="true">→</span>
+              </a>
+            </dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- Selected Work -->
+    <section class="section" id="work" aria-labelledby="work-heading">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-index">01 / Selected Work</span>
+          <div>
+            <h2 class="section-title" id="work-heading">Client Case Studies</h2>
+            <p class="section-lead">
+              Anonymized summaries of client engagements — outlining the
+              problem, approach, technical stack, and outcome without disclosing
+              confidential or identifying details.
+            </p>
+          </div>
+        </div>
+
+        <!--
+          CASE STUDY PLACEHOLDERS
+          Replace each <article class="case-card is-draft"> below with real
+          anonymized notes and remove the "is-draft" class and ".draft-label".
+        -->
+        <div class="case-list">
+          <article class="case-card is-draft reveal" id="case-study-01">
+            <div class="case-top">
+              <div class="case-meta-left">
+                <span class="case-number">Case Study 01</span>
+                <span class="case-domain">[Industry sector]</span>
+              </div>
+              <span class="draft-label">Draft — awaiting notes</span>
+            </div>
+            <h3 class="case-title">[Project title — concise outcome-oriented headline]</h3>
+            <dl class="case-grid">
+              <div class="case-field">
+                <dt>Problem</dt>
+                <dd>
+                  Placeholder for the business or technical bottleneck the
+                  client needed solved, described generically without client
+                  identifiers.
+                </dd>
+              </div>
+              <div class="case-field">
+                <dt>Approach</dt>
+                <dd>
+                  Placeholder for the modeling, AI workflow, or software
+                  architecture designed and delivered to address it.
+                </dd>
+              </div>
+              <div class="case-field">
+                <dt>Stack</dt>
+                <dd>
+                  <ul class="stack-list" aria-label="Technology stack placeholder">
+                    <li>[Model / Framework]</li>
+                    <li>[Language]</li>
+                    <li>[Infra / Deployment]</li>
+                  </ul>
+                </dd>
+              </div>
+              <div class="case-field">
+                <dt>Impact</dt>
+                <dd>
+                  Placeholder for the measurable or qualitative result — for
+                  example, turnaround time saved, accuracy gain, or workflow
+                  reliability.
+                </dd>
+              </div>
+            </dl>
+          </article>
+
+          <article class="case-card is-draft reveal" id="case-study-02">
+            <div class="case-top">
+              <div class="case-meta-left">
+                <span class="case-number">Case Study 02</span>
+                <span class="case-domain">[Industry sector]</span>
+              </div>
+              <span class="draft-label">Draft — awaiting notes</span>
+            </div>
+            <h3 class="case-title">[Project title — second client engagement]</h3>
+            <dl class="case-grid">
+              <div class="case-field">
+                <dt>Problem</dt>
+                <dd>
+                  Placeholder for the core challenge, data constraints, or
+                  operational pain point.
+                </dd>
+              </div>
+              <div class="case-field">
+                <dt>Approach</dt>
+                <dd>
+                  Placeholder for the solution architecture, key trade-offs, and
+                  how it integrated into the client's workflow.
+                </dd>
+              </div>
+              <div class="case-field">
+                <dt>Stack</dt>
+                <dd>
+                  <ul class="stack-list" aria-label="Technology stack placeholder">
+                    <li>[AI / ML Tooling]</li>
+                    <li>[Backend / API]</li>
+                    <li>[Data Layer]</li>
+                  </ul>
+                </dd>
+              </div>
+              <div class="case-field">
+                <dt>Impact</dt>
+                <dd>
+                  Placeholder for the outcome after handoff or deployment, kept
+                  non-identifying.
+                </dd>
+              </div>
+            </dl>
+          </article>
+
+          <article class="case-card is-draft reveal" id="case-study-03">
+            <div class="case-top">
+              <div class="case-meta-left">
+                <span class="case-number">Case Study 03</span>
+                <span class="case-domain">[Industry sector · optional]</span>
+              </div>
+              <span class="draft-label">Draft — awaiting notes</span>
+            </div>
+            <h3 class="case-title">[Project title — optional third engagement]</h3>
+            <dl class="case-grid">
+              <div class="case-field">
+                <dt>Problem</dt>
+                <dd>
+                  Placeholder for a third engagement — or remove this slot if
+                  launching with two detailed write-ups.
+                </dd>
+              </div>
+              <div class="case-field">
+                <dt>Approach</dt>
+                <dd>
+                  Placeholder for the technical design, evaluation method, and
+                  delivery details.
+                </dd>
+              </div>
+              <div class="case-field">
+                <dt>Stack</dt>
+                <dd>
+                  <ul class="stack-list" aria-label="Technology stack placeholder">
+                    <li>[Framework]</li>
+                    <li>[Runtime]</li>
+                    <li>[Cloud / CI]</li>
+                  </ul>
+                </dd>
+              </div>
+              <div class="case-field">
+                <dt>Impact</dt>
+                <dd>
+                  Placeholder for concrete impact, throughput improvement, or
+                  adoption summary.
+                </dd>
+              </div>
+            </dl>
+          </article>
+        </div>
+
+        <!-- Side Projects -->
+        <div class="subsection" id="side-projects" aria-labelledby="side-projects-heading">
+          <div class="subsection-head">
+            <h3 class="subsection-title" id="side-projects-heading">Side Projects</h3>
+            <p class="subsection-note">Public experiments and tools — added incrementally.</p>
+          </div>
+
+          <div class="project-grid">
+            <article class="project-card is-coming-soon reveal" id="side-project-01">
+              <div class="project-card-top">
+                <span class="project-index">P.01</span>
+                <span class="project-status">Coming soon</span>
+              </div>
+              <h4 class="project-title">Public applied AI project</h4>
+              <p class="project-desc">
+                Reserved for an open-source or interactive build demonstrating
+                end-to-end modeling, evaluation, and clean software design.
+              </p>
+            </article>
+
+            <article class="project-card is-coming-soon reveal" id="side-project-02">
+              <div class="project-card-top">
+                <span class="project-index">P.02</span>
+                <span class="project-status">Coming soon</span>
+              </div>
+              <h4 class="project-title">Scientific / computational tool</h4>
+              <p class="project-desc">
+                Reserved for a focused computational experiment bridging
+                quantitative modeling with modern software engineering.
+              </p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- About -->
+    <section class="section" id="about" aria-labelledby="about-heading">
+      <div class="container about-layout">
+        <div class="about-meta">
+          <div>
+            <span class="section-index">02 / About</span>
+            <h2 class="section-title" id="about-heading" style="margin-top: 0.45rem;">Background</h2>
+          </div>
+
+          <ol class="trajectory-list" aria-label="Career trajectory">
+            <li>
+              <span class="trajectory-step">01</span>
+              <span class="trajectory-label">Biophysics training</span>
+            </li>
+            <li>
+              <span class="trajectory-step">02</span>
+              <span class="trajectory-label">Data science &amp; ML</span>
+            </li>
+            <li>
+              <span class="trajectory-step">03</span>
+              <span class="trajectory-label">Computational Scientist</span>
+            </li>
+          </ol>
+        </div>
+
+        <div class="about-prose reveal">
+          <!--
+            ABOUT PLACEHOLDER
+            Replace this draft block with 2–3 sentences describing the path from
+            biophysics into AI and client software work — omit employers, schools,
+            and locations to keep personal information private.
+          -->
+          <div class="draft-callout">
+            <span class="draft-callout-label">Draft — awaiting notes</span>
+            <p>
+              Placeholder for a concise 2–3 sentence overview covering the
+              transition from <strong>biophysics</strong> into
+              <strong>AI and software engineering</strong>, what kinds of
+              problems you enjoy solving as a Computational Scientist, and how
+              you approach turning research ideas into dependable client
+              deliverables.
+            </p>
+          </div>
+          <p class="privacy-note">
+            To keep personal details private, no CV, email address, or social
+            profiles are listed here. Public repositories are available on
+            <a
+              href="https://github.com/TikuisChan"
+              class="text-link"
+              id="about-github-link"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span>GitHub</span>
+              <span class="btn-arrow" aria-hidden="true">↗</span>
+            </a>.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <span class="footer-monogram">SK</span>
+          <span class="footer-tagline">Computational Scientist · AI &amp; software solutions</span>
+        </div>
+
+        <div class="footer-links">
+          <a href="./toy-projects.html" class="footer-link" id="footer-toy-projects-link">Toy Projects</a>
+          <a
+            href="https://github.com/TikuisChan"
+            class="footer-link"
+            id="footer-github-link"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub ↗
+          </a>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 SK</span>
+        <span>Plain HTML, CSS &amp; JS · No cookies or tracking</span>
+      </div>
+    </div>
+  </footer>
 </body>
 </html>
