@@ -1,9 +1,10 @@
 class Controls {
-    constructor (controlType) {
+    constructor(controlType) {
         this.forward = false;
         this.right = false;
         this.left = false;
         this.backward = false;
+        this.#abortController = null;
 
         switch (controlType) {
             case "KEY":
@@ -15,46 +16,53 @@ class Controls {
         }
     }
 
-    #addKeyboardListeners () {
-        document.onkeydown = (event) => {
+    #abortController;
+
+    #addKeyboardListeners() {
+        this.#abortController = new AbortController();
+        const { signal } = this.#abortController;
+
+        const handleKey = (event, isDown) => {
+            const tag = event.target && event.target.tagName;
+            if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") {
+                return;
+            }
             switch (event.key) {
                 case "ArrowLeft":
                 case "a":
-                    this.left = true;
+                case "A":
+                    this.left = isDown;
+                    if (event.key === "ArrowLeft") event.preventDefault();
                     break;
                 case "ArrowRight":
                 case "d":
-                    this.right = true;
+                case "D":
+                    this.right = isDown;
+                    if (event.key === "ArrowRight") event.preventDefault();
                     break;
                 case "ArrowUp":
                 case "w":
-                    this.forward = true;
+                case "W":
+                    this.forward = isDown;
+                    if (event.key === "ArrowUp") event.preventDefault();
                     break;
-                case "s":
                 case "ArrowDown":
-                    this.backward = true;
+                case "s":
+                case "S":
+                    this.backward = isDown;
+                    if (event.key === "ArrowDown") event.preventDefault();
                     break;
             }
-        }
-        document.onkeyup = (event) => {
-            switch (event.key) {
-                case "ArrowLeft":
-                case "a":
-                    this.left = false;
-                    break;
-                case "ArrowRight":
-                case "d":
-                    this.right = false;
-                    break;
-                case "w":
-                case "ArrowUp":
-                    this.forward = false;
-                    break;
-                case "s":
-                case "ArrowDown":
-                    this.backward = false;
-                    break;
-            }
+        };
+
+        document.addEventListener("keydown", e => handleKey(e, true), { signal });
+        document.addEventListener("keyup", e => handleKey(e, false), { signal });
+    }
+
+    dispose() {
+        if (this.#abortController) {
+            this.#abortController.abort();
+            this.#abortController = null;
         }
     }
 }

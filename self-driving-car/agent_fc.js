@@ -1,23 +1,27 @@
 class FC {
-    constructor (structure) {
+    constructor(structure) {
         this.model = [];
-        if (structure instanceof Array) {
-            // define a new model by array
+        if (Array.isArray(structure)) {
+            // Define a new model from layer sizes, e.g. [7, 8, 8, 4]
             for (let i = 0; i < structure.length - 2; i++) {
-                const newLayer = new Layer(structure[i], structure[i+1], "relu")
+                const newLayer = new Layer(structure[i], structure[i + 1], "tanh");
                 newLayer.initLayer();
                 this.model.push(newLayer);
             }
-            const lastLayer = new Layer(structure[structure.length - 2], structure[structure.length - 1], "sigmoid");
+            const lastLayer = new Layer(
+                structure[structure.length - 2],
+                structure[structure.length - 1],
+                "sigmoid"
+            );
             lastLayer.initLayer();
             this.model.push(lastLayer);
-        } else if (structure instanceof Object & structure.model instanceof Array) {
-            // copy existing model
-            structure.model.forEach(layer=>{
+        } else if (structure && typeof structure === "object" && Array.isArray(structure.model)) {
+            // Deep copy an existing or deserialized model
+            structure.model.forEach(layer => {
                 const newLayer = new Layer(layer.inputSize, layer.outputSize, layer.activate_type);
-                for (let i = 0; i < layer.weight.length; i++) {
+                for (let i = 0; i < layer.outputSize; i++) {
                     newLayer.bias[i] = layer.bias[i];
-                    for (let j = 0; j < newLayer.weight[i].length; j++) {
+                    for (let j = 0; j < layer.inputSize; j++) {
                         newLayer.weight[i][j] = layer.weight[i][j];
                     }
                 }
@@ -26,147 +30,197 @@ class FC {
         }
     }
 
-    forward (X) {
-        let xOut = [...X];
-        this.model.forEach(layer => {
-            xOut = layer.forward(xOut);
-        })
+    clone() {
+        return new FC(this);
+    }
+
+    getStructure() {
+        if (this.model.length === 0) return [];
+        const dims = [this.model[0].inputSize];
+        for (let i = 0; i < this.model.length; i++) {
+            dims.push(this.model[i].outputSize);
+        }
+        return dims;
+    }
+
+    forward(X) {
+        let xOut = X;
+        for (let i = 0; i < this.model.length; i++) {
+            xOut = this.model[i].forward(xOut);
+        }
         return xOut;
     }
 
-    predict (X) {
+    predict(X) {
         const prob = this.forward(X);
-        return prob.map(p => p > 0.5);
+        return [prob[0] > 0.5, prob[1] > 0.5, prob[2] > 0.5, prob[3] > 0.5];
     }
 
-    mutate (rate=0.05) {
-        this.model.forEach(layer => {
-            for (let i = 0; i < layer.weight.length; i++) {
-                if (Math.random() <= rate) {
-                    layer.bias[i] = Math.random() - 0.5;
-                }
-                for (let j = 0; j < layer.weight[i].length; j++) {
-                    if (Math.random() <= rate) {
-                        layer.weight[i][j] = Math.random() - 0.5;
+    mutate(rate = 0.15, strength = 0.25) {
+        for (let l = 0; l < this.model.length; l++) {
+            this.model[l].mutate(rate, strength);
+        }
+    }
+
+    static crossover(parentA, parentB, mode = "neuron") {
+        if (
+            !parentB ||
+            parentA.model.length !== parentB.model.length
+        ) {
+            return parentA.clone();
+        }
+
+        const child = parentA.clone();
+        for (let l = 0; l < child.model.length; l++) {
+            const layerA = parentA.model[l];
+            const layerB = parentB.model[l];
+            const outLayer = child.model[l];
+            if (
+                layerA.inputSize !== layerB.inputSize ||
+                layerA.outputSize !== layerB.outputSize
+            ) {
+                return parentA.clone();
+            }
+
+            for (let i = 0; i < outLayer.outputSize; i++) {
+                if (mode === "neuron") {
+                    // Preserve each neuron's complete receptive field (weights + bias together)
+                    const takeB = Math.random() < 0.5;
+                    const src = takeB ? layerB : layerA;
+                    outLayer.bias[i] = src.bias[i];
+                    for (let j = 0; j < outLayer.inputSize; j++) {
+                        outLayer.weight[i][j] = src.weight[i][j];
+                    }
+                } else {
+                    outLayer.bias[i] = FC.#mixGene(layerA.bias[i], layerB.bias[i], mode);
+                    for (let j = 0; j < outLayer.inputSize; j++) {
+                        outLayer.weight[i][j] = FC.#mixGene(
+                            layerA.weight[i][j],
+                            layerB.weight[i][j],
+                            mode
+                        );
                     }
                 }
             }
-        });
+        }
+        return child;
     }
 
-    fit (X, Y) {
-        let dH = this.forward(X);
-        for (let i = 0; i < dH.length; i++) {
-            // dH[i] = Y[i] - dH[i];
-            dH[i] = Y[i] * Math.log(dH[i]) + (1 - Y[i]) * Math.log(1 - dH[i]);    // cross entropy
+    static #mixGene(a, b, mode) {
+        if (mode === "uniform") {
+            return Math.random() < 0.5 ? a : b;
         }
-        for (let i = 0; i < this.model.length; i++) {
-            dH = this.model[this.model.length - 1 - i].backward(dH);
+        // BLX-alpha style arithmetic blend mixed with occasional pure parent allele
+        const r = Math.random();
+        if (r < 0.25) return a;
+        if (r < 0.5) return b;
+        const alpha = Math.random() * 1.2 - 0.1;
+        return clamp(lerp(a, b, alpha), -4, 4);
+    }
+
+    serialize() {
+        return {
+            structure: this.getStructure(),
+            model: this.model.map(layer => ({
+                inputSize: layer.inputSize,
+                outputSize: layer.outputSize,
+                activate_type: layer.activate_type,
+                weight: layer.weight.map(row => row.slice()),
+                bias: layer.bias.slice()
+            }))
+        };
+    }
+
+    static fromJSON(data) {
+        if (!data || !Array.isArray(data.model) || data.model.length === 0) {
+            throw new Error("Invalid neural network JSON");
         }
+        return new FC(data);
     }
 }
 
 class Layer {
     /*
-    X: input (single data)
-    Y: output (single data)
-    W / weight: weight of the layer (matrix) W[i = dimension of output][j = dimension of input] 
-    b: bias of the layer, same dimension of output
-    Z: W*X + b
-    activate: activation function
-    A: activate(W*X + b)
+    X: input vector
+    weight: matrix W[outputIdx][inputIdx]
+    bias: vector b[outputIdx]
+    Z: W * X + b
+    activate: activation function ("tanh", "sigmoid", "relu")
     */
-    constructor (inputSize, outputSize, activate="sigmoid") {
+    constructor(inputSize, outputSize, activate = "sigmoid") {
         this.inputSize = inputSize;
         this.outputSize = outputSize;
         this.activate_type = activate;
-        this.weight = Array.from(Array(this.outputSize), x => Array.from(Array(this.inputSize), x => 0));
-        this.bias = Array.from(Array(this.outputSize), x => 0);
+        this.weight = Array.from({ length: outputSize }, () => new Array(inputSize).fill(0));
+        this.bias = new Array(outputSize).fill(0);
+        this.X = new Array(inputSize).fill(0);
+        this.predict = new Array(outputSize).fill(0);
+
         switch (activate) {
-            case "sigmoid":
-                this.activate = sigmoid;
+            case "tanh":
+                this.activate = tanh;
                 break;
             case "relu":
                 this.activate = relu;
                 break;
+            case "sigmoid":
+            default:
+                this.activate = sigmoid;
+                break;
         }
     }
 
-    initLayer () {
-        this.weight = Array.from(Array(this.outputSize), x => Array.from(Array(this.inputSize), x => Math.random() * 2 - 1));
-        this.bias = Array.from(Array(this.outputSize), x => Math.random() * 2 - 1);
+    initLayer() {
+        // Xavier / Glorot uniform initialization for healthy initial signal variance
+        const limit = Math.sqrt(6 / (this.inputSize + this.outputSize));
+        for (let i = 0; i < this.outputSize; i++) {
+            this.bias[i] = (Math.random() * 2 - 1) * 0.35;
+            for (let j = 0; j < this.inputSize; j++) {
+                this.weight[i][j] = (Math.random() * 2 - 1) * limit;
+            }
+        }
     }
 
-    forward (X) {
-        // store input batch, for display and backward
+    forward(X) {
         this.X = X;
         const Z = this.getZ(X);
         this.predict = this.activate(Z);
-        this.predict_prob = softMax(Z);
         return this.predict;
     }
 
-    mutate (rate) {
-        // randomly change(mutate) weight component base on mutation rate
-        for (let i = 0; i < this.weight.length; i++) {
-            if (Math.random() <= rate) {
-                this.bias[i] = Math.random() * 2 - 1;
+    mutate(rate, strength = 0.25) {
+        for (let i = 0; i < this.outputSize; i++) {
+            if (Math.random() < rate) {
+                if (Math.random() < 0.1) {
+                    this.bias[i] = (Math.random() * 2 - 1) * 1.2;
+                } else {
+                    this.bias[i] = clamp(this.bias[i] + gaussianRandom() * strength, -4, 4);
+                }
             }
-            for (let j = 0; j < this.weight[i].length; j++) {
-                if (Math.random() <= rate) {
-                    this.weight[i][j] = Math.random() * 2 - 1;
+            const row = this.weight[i];
+            for (let j = 0; j < this.inputSize; j++) {
+                if (Math.random() < rate) {
+                    if (Math.random() < 0.1) {
+                        row[j] = (Math.random() * 2 - 1) * 1.5;
+                    } else {
+                        row[j] = clamp(row[j] + gaussianRandom() * strength, -4, 4);
+                    }
                 }
             }
         }
     }
 
-    getZ (X) {
-        let output = [];
+    getZ(X) {
+        const output = new Array(this.outputSize);
         for (let i = 0; i < this.outputSize; i++) {
             const w = this.weight[i];
-            const b = this.bias[i];
-            let wx = 0;
-            for (let j = 0; j< w.length; j++){
+            let wx = this.bias[i];
+            for (let j = 0; j < this.inputSize; j++) {
                 wx += w[j] * X[j];
             }
-            output.push(wx + b);
+            output[i] = wx;
         }
         return output;
-    }
-
-    backward (dH, learningRate=0.05) {
-        // SGD
-        const Z = this.getZ(this.X);
-        let dX = Array.from(Array(this.inputSize), x=>0);
-        let dA;
-        switch (this.activate_type) {
-            case "sigmoid":
-                dA = this.dSigmoid;
-                break;
-            case "relu":
-                dA = this.dRelu;
-                break;
-        }
-                
-        let delta = [];
-        for (let i = 0; i < dH.length; i++) {
-            delta.push(dH[i] * dA(Z[i]));
-        }
-        for (let i = 0; i < this.weight.length; i++) {
-            for (let j = 0; j < this.weight[i].length; j ++) {
-                this.weight[i][j] -= learningRate * delta[i] * this.X[j];
-                dX[j] += delta[i] * this.weight[i][j];
-            }
-        }
-        return dX;
-    }
-
-    dSigmoid (z) {
-        return sigmoid([z]) * (1 - sigmoid([z]));
-    }
-
-    dRelu(Z) {
-        return (Z > 0? 1 : 0);
     }
 }
 /*
