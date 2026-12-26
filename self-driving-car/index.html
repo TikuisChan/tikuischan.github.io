@@ -1,204 +1,630 @@
 <!DOCTYPE html>
+<html lang="en">
 <head>
-    <title>Self-driving Car</title>
-    <link rel="stylesheet" href="style.css">
-    <script src="main.js"></script>
-    <script src="visualizer.js"></script>
-    <script src="agent_fc.js"></script>
-    <script src="utils.js"></script>
-    <script src="car.js"></script>
-    <script src="road.js"></script>
-    <script src="controls.js"></script>
-    <script src="sensor.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@2.0.0/dist/tf.min.js"></script>
-    <script type="text/javascript">
-        /* TODO:
-        > UI
-            1. evolution options
-                - mutation -> mutation rate
-                - crossover
-                - selection method -> top 5
-            2. std of avg score
-            3. score distribution of each gen
-
-        > code
-            4. refactor nn
-            5. save & load nn
-        */
-
-        function trainMyStyle () {
-            cancelAnimationFrame(game.requestID);
-            // console.table(game.cars[0].carCam);
-            // window.localStorage.setItem('playRecord1', game.cars[0].carCam);
-            let myStyle = new FC([7, 12, 12, 4]);
-            const allData = game.cars[0].carCam;
-            let testData = [];
-            let trainData = [];
-            console.log('Total number of data:', allData.length);
-            for (let i = 0; i < allData.length; i++) {
-                if (Math.random() > 0.2) {
-                    trainData.push(allData[i]);
-                } else {
-                    testData.push(allData[i]);
-                }
-            }
-            
-            console.log('Training data:', trainData.length);
-            console.log('Testing data:', testData.length);
-            for (let epoch=1; epoch < 20; epoch++) {
-                trainData.forEach(data => {
-                    myStyle.fit(data[0], data[1].map(y=>y * 1));
-                });
-                let testLoss = 0;
-                trainData.forEach(data => {
-                    let pred = myStyle.forward(data[0], data[1].map(y=>y * 1));
-                    for (let j = 0; j < pred.length; j++) {
-                        testLoss += (data[1][j] - pred[j]) ** 2;
-                    }
-                });
-                console.log('Epoch:', epoch, 'Loss:', testLoss);
-            }
-            // store to local storage
-            if (window.localStorage.getItem('myStyle')) {
-                localStorage.removeItem('myStyle');
-            }
-            window.localStorage.setItem('myStyle', JSON.stringify(myStyle));
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Self-driving Car — Neuroevolution Lab</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23161614'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='Georgia,serif' font-size='28' fill='%23f7f6f2'%3ESK%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("sk-theme");
+        if (t === "dark" || t === "light") {
+          document.documentElement.setAttribute("data-theme", t);
         }
-
-        function restartGame (play) {
-            // clear all chart
-            Chart.helpers.each(Chart.instances, function (instance) {
-                instance.destroy();
-            }); 
-            switch (play) {
-                case "play":
-                    updateAi();
-                    game.play(false);
-                    break;
-                
-                case "evolution":
-                    game = new Game();
-                    updateAi();
-                    updateEvolution();
-                    game.evoChart = new Chart(
-                        game.chartCanvas,
-                        game.config,
-                    );
-                    game.initGame();
-                    game.evolution(true);
-                    break;
-
-                case "REC":
-                    game.play(true);
-            }
-        }
-
-        function linearFunc (X) {
-            return X[0] > X[1] ? 1 : 0
-        }
-
-        function updateAi () {
-            const n_rays = document.getElementById('n_rays');
-            const n_layers = document.getElementById('n_layers');
-            const n_neurons = document.getElementById('n_neurons');
-            const numNeuron = parseInt(n_neurons.value);
-            const numLayer = parseInt(n_layers.value);
-            const numRay = parseInt(n_rays.value);
-            game.configAI(numRay, numLayer, numNeuron);
-        }
-
-        function updateEvolution () {
-            const useMutation = document.getElementById('mutation').checked;
-            const useCrossover = document.getElementById('crossover').checked;
-            game.configEvo(useMutation, useCrossover);
-        }
-
-        // same as $('document').ready(function(){});
-        document.addEventListener("DOMContentLoaded", function () {
-            game = new Game();
-            game.play(false, false);
-            // game.evolution();
-
-            // update nn structure
-            const n_rays = document.getElementById('n_rays');
-            n_rays.addEventListener("change", ()=>{
-                updateAi();
-                game.play(false, false);
-            });
-
-            const n_layers = document.getElementById('n_layers');
-            n_layers.addEventListener("change", ()=>{
-                updateAi();
-                game.play(false, false);
-            });
-            
-            const n_neurons = document.getElementById('n_neurons');
-            n_neurons.addEventListener("change", ()=>{
-                updateAi();
-                game.play(false, false);
-            });
-        });
-    </script>
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" defer></script>
+  <script src="utils.js" defer></script>
+  <script src="agent_fc.js" defer></script>
+  <script src="controls.js" defer></script>
+  <script src="road.js" defer></script>
+  <script src="sensor.js" defer></script>
+  <script src="car.js" defer></script>
+  <script src="visualizer.js" defer></script>
+  <script src="main.js" defer></script>
 </head>
 <body>
-    <div class="left-nav">
-        <div class="options">
-            <h3>Car setting</h3>
-            <label for="n_rays">Number of detectors:</label>
-            <select name="n_rays" id="n_rays">
-                <option value=5 selected>5</option>
-                <option value=7>7</option>
-                <option value=9>9</option>
-            </select>
-            <h3>NN setting</h3>
-            <label for="n_layers">Number of hidden layers:</label>
-            <select name="n_layers" id="n_layers">
-                <option value=1>1</option>
-                <option value=2 selected>2</option>
-                <option value=3>3</option>
-                <option value=4>4</option>
-            </select>
-            <label for="n_neurons">Number of neurons in each layer:</label>
-            <select name="n_neurons" id="n_neurons">
-                <option value=1>1</option>
-                <option value=2>2</option>
-                <option value=3>3</option>
-                <option value=4>4</option>
-                <option value=5>5</option>
-                <option value=6>6</option>
-                <option value=7>7</option>
-                <option value=8 selected>8</option>
-            </select>
-            <h3>Evolution Setting</h3>
-            <span>
-                <label for="mutation">Mutation</label>
-                <input type="checkbox" id="mutation" name="mutation" checked />
-            </span>
-            <!-- <span>
-                <label for="crossover">Crossover</label>
-                <input type="checkbox" id="crossover" name="crossover" />
-            </span> -->
-        </div>
-
-        <div class="btn">
-            <button id="restart-btn" onclick="javascript: restartGame('evolution')">Start Evolution</button>
-            <button id="restart-btn" onclick="javascript: restartGame('play')">Play</button>
-            <!-- <button id="restart-btn" onclick="javascript: restartGame('REC')">REC Play</button>
-            <button id="restart-btn" onclick="javascript: trainMyStyle()">Train My Style</button> -->
-        </div>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a href="../toy-projects.html" class="back-link" aria-label="Back to Toy Projects">
+        <span aria-hidden="true">←</span>
+        <span>Toy Projects</span>
+      </a>
+      <span class="divider-v" aria-hidden="true"></span>
+      <h1 class="app-title">
+        Self-driving Car
+        <span class="app-subtitle">Neuroevolution Lab</span>
+      </h1>
     </div>
 
-    <div id="mainScreen">
-        <canvas id="carCanvas"></canvas>
-        <canvas id="nnCanvas"></canvas>
+    <div class="topbar-right">
+      <div class="mode-tabs" role="tablist" aria-label="Simulation mode">
+        <button type="button" class="mode-tab active" id="tab-evolution" role="tab" aria-selected="true">Evolution</button>
+        <button type="button" class="mode-tab" id="tab-watch" role="tab" aria-selected="false" disabled>Watch Best AI</button>
+        <button type="button" class="mode-tab" id="tab-play" role="tab" aria-selected="false">Manual Play</button>
+      </div>
+      <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle color theme" title="Toggle light/dark theme">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
     </div>
-    <div id="charts">
-        <div id="evo-chart">
-            <canvas id="evolution"  width="500" height="250"></canvas>
+  </header>
+
+  <main class="workspace">
+    <!-- Left Configuration Sidebar -->
+    <aside class="sidebar" aria-label="Simulation controls">
+      <section class="panel-section">
+        <h2 class="section-heading">Run Controls</h2>
+        <button type="button" class="btn btn-primary" id="btn-start-evo">Restart Evolution</button>
+        <div class="btn-row">
+          <button type="button" class="btn" id="btn-pause">Pause</button>
+          <button type="button" class="btn" id="btn-next-gen">Next Gen</button>
         </div>
-        <div id="gen-chart">
-            <canvas id="scoreDistribution"  width="500" height="250"></canvas>
+
+        <div class="field">
+          <label>Simulation Speed <span class="field-value" id="speed-readout">1×</span></label>
+          <div class="speed-group" role="group" aria-label="Simulation speed multiplier">
+            <button type="button" class="speed-btn active" data-speed="1">1×</button>
+            <button type="button" class="speed-btn" data-speed="2">2×</button>
+            <button type="button" class="speed-btn" data-speed="4">4×</button>
+            <button type="button" class="speed-btn" data-speed="8">8×</button>
+            <button type="button" class="speed-btn" data-speed="20">Max</button>
+          </div>
         </div>
-    </div>
+      </section>
+
+      <section class="panel-section">
+        <h2 class="section-heading">Evolution Settings</h2>
+
+        <div class="field">
+          <label for="traffic-mode">Traffic Course</label>
+          <select id="traffic-mode">
+            <option value="progressive" selected>Progressive Curriculum</option>
+            <option value="fixed">Fixed Deterministic</option>
+            <option value="random">Randomized Every Gen</option>
+          </select>
+        </div>
+
+        <div class="field-row btn-row">
+          <div class="field">
+            <label for="pop-size">Population</label>
+            <select id="pop-size">
+              <option value="60">60</option>
+              <option value="120">120</option>
+              <option value="200" selected>200</option>
+              <option value="300">300</option>
+              <option value="400">400</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="selection-method">Selection</label>
+            <select id="selection-method">
+              <option value="tournament" selected>Tournament</option>
+              <option value="topK">Top-K</option>
+              <option value="rank">Linear Rank</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="checkbox-row" for="mutation">
+          <span>Gaussian Mutation</span>
+          <input type="checkbox" id="mutation" checked>
+        </label>
+
+        <label class="checkbox-row" for="crossover">
+          <span>Crossover (Neuron-wise)</span>
+          <input type="checkbox" id="crossover" checked>
+        </label>
+
+        <label class="checkbox-row" for="adaptive-mutation">
+          <span>Adaptive Mutation Boost</span>
+          <input type="checkbox" id="adaptive-mutation" checked>
+        </label>
+
+        <div class="field">
+          <label for="mutation-rate">
+            Mutation Rate
+            <span class="field-value" id="mutation-rate-val">15%</span>
+          </label>
+          <input type="range" id="mutation-rate" min="0.02" max="0.50" step="0.01" value="0.15">
+        </div>
+
+        <div class="field">
+          <label for="mutation-strength">
+            Mutation Strength
+            <span class="field-value" id="mutation-strength-val">0.25</span>
+          </label>
+          <input type="range" id="mutation-strength" min="0.05" max="0.60" step="0.01" value="0.25">
+        </div>
+      </section>
+
+      <section class="panel-section">
+        <h2 class="section-heading">Car &amp; Network</h2>
+        <div class="field-grid-3">
+          <div class="field">
+            <label for="n_rays">Rays</label>
+            <select id="n_rays">
+              <option value="5" selected>5</option>
+              <option value="7">7</option>
+              <option value="9">9</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="n_layers">Layers</label>
+            <select id="n_layers">
+              <option value="1">1</option>
+              <option value="2" selected>2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="n_neurons">Neurons</label>
+            <select id="n_neurons">
+              <option value="4">4</option>
+              <option value="6">6</option>
+              <option value="8" selected>8</option>
+              <option value="10">10</option>
+              <option value="12">12</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel-section">
+        <h2 class="section-heading">Best Brain</h2>
+        <div class="brain-status" id="brain-status">No champion saved yet</div>
+        <div class="btn-row">
+          <button type="button" class="btn" id="btn-save-brain" disabled>Save Best</button>
+          <button type="button" class="btn" id="btn-seed-evo" disabled>Evolve Best</button>
+        </div>
+        <div class="btn-row-3">
+          <button type="button" class="btn" id="btn-export-brain" disabled>Export</button>
+          <button type="button" class="btn" id="btn-import-brain">Import</button>
+          <button type="button" class="btn btn-danger" id="btn-clear-brain" disabled>Clear</button>
+        </div>
+        <input type="file" id="import-file-input" accept="application/json" hidden>
+      </section>
+    </aside>
+
+    <!-- Center Simulation Stage -->
+    <section class="stage" aria-label="Simulation viewport">
+      <div class="hud-bar">
+        <div class="hud-left">
+          <span class="status-pill" id="hud-mode">EVOLVING</span>
+          <span class="hud-stat">Gen <strong id="hud-gen">1</strong></span>
+          <span class="hud-stat">Alive <strong id="hud-alive">200 / 200</strong></span>
+          <span class="hud-stat">Lead <strong id="hud-score">0.0</strong></span>
+          <span class="hud-stat">Passed <strong id="hud-overtakes">0</strong></span>
+          <span class="hud-stat" id="hud-adaptive-wrap" hidden>σ <strong id="hud-sigma">0.25</strong></span>
+        </div>
+        <div class="progress-wrap" id="hud-progress-wrap">
+          <div class="progress-track">
+            <div class="progress-fill" id="hud-progress"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="canvas-pair">
+        <div class="canvas-frame">
+          <canvas id="carCanvas" aria-label="Road simulation canvas"></canvas>
+        </div>
+        <div class="canvas-frame">
+          <canvas id="nnCanvas" aria-label="Live neural network visualizer"></canvas>
+        </div>
+      </div>
+
+      <div class="stage-legend">
+        <div class="legend-items">
+          <span><i class="legend-dot" style="background:#38b28b"></i>Lead AI</span>
+          <span><i class="legend-dot" style="background:#f5c451"></i>Unmutated Elites</span>
+          <span><i class="legend-dot" style="background:#6ea8d9"></i>Population</span>
+          <span><i class="legend-dot" style="background:#d95b5b"></i>Traffic</span>
+        </div>
+        <span id="stage-hint">Elites preserved verbatim · Early exit when all crash</span>
+      </div>
+    </section>
+
+    <!-- Right Analytics Panel -->
+    <aside class="analytics" aria-label="Evolution metrics and charts">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Generation</div>
+          <div class="kpi-value" id="kpi-gen">1</div>
+          <div class="kpi-sub" id="kpi-arch">7 → 8 → 8 → 4</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">All-Time Best</div>
+          <div class="kpi-value" id="kpi-best">0.0</div>
+          <div class="kpi-sub" id="kpi-best-sub">Waiting for Gen 1</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Last Gen Avg</div>
+          <div class="kpi-value" id="kpi-avg">—</div>
+          <div class="kpi-sub" id="kpi-std">± 0.0 std dev</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Best Overtakes</div>
+          <div class="kpi-value" id="kpi-overtakes">0</div>
+          <div class="kpi-sub" id="kpi-stagnation">Exploring</div>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <h2 class="chart-title">
+          Fitness Progression
+          <span class="chart-subtitle">Best · Avg ± 1σ</span>
+        </h2>
+        <div class="chart-wrap">
+          <canvas id="evolution"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <h2 class="chart-title">
+          Score Distribution
+          <span class="chart-subtitle" id="dist-gen-label">Latest generation</span>
+        </h2>
+        <div class="chart-wrap">
+          <canvas id="scoreDistribution"></canvas>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const charts = new EvolutionCharts("evolution", "scoreDistribution");
+
+      const el = {
+        tabEvo: document.getElementById("tab-evolution"),
+        tabWatch: document.getElementById("tab-watch"),
+        tabPlay: document.getElementById("tab-play"),
+        themeToggle: document.getElementById("theme-toggle"),
+
+        btnStartEvo: document.getElementById("btn-start-evo"),
+        btnPause: document.getElementById("btn-pause"),
+        btnNextGen: document.getElementById("btn-next-gen"),
+        speedBtns: Array.from(document.querySelectorAll(".speed-btn")),
+        speedReadout: document.getElementById("speed-readout"),
+
+        trafficMode: document.getElementById("traffic-mode"),
+        popSize: document.getElementById("pop-size"),
+        selectionMethod: document.getElementById("selection-method"),
+        mutation: document.getElementById("mutation"),
+        crossover: document.getElementById("crossover"),
+        adaptiveMutation: document.getElementById("adaptive-mutation"),
+        mutationRate: document.getElementById("mutation-rate"),
+        mutationRateVal: document.getElementById("mutation-rate-val"),
+        mutationStrength: document.getElementById("mutation-strength"),
+        mutationStrengthVal: document.getElementById("mutation-strength-val"),
+
+        nRays: document.getElementById("n_rays"),
+        nLayers: document.getElementById("n_layers"),
+        nNeurons: document.getElementById("n_neurons"),
+
+        brainStatus: document.getElementById("brain-status"),
+        btnSaveBrain: document.getElementById("btn-save-brain"),
+        btnSeedEvo: document.getElementById("btn-seed-evo"),
+        btnExportBrain: document.getElementById("btn-export-brain"),
+        btnImportBrain: document.getElementById("btn-import-brain"),
+        btnClearBrain: document.getElementById("btn-clear-brain"),
+        importFileInput: document.getElementById("import-file-input"),
+
+        hudMode: document.getElementById("hud-mode"),
+        hudGen: document.getElementById("hud-gen"),
+        hudAlive: document.getElementById("hud-alive"),
+        hudScore: document.getElementById("hud-score"),
+        hudOvertakes: document.getElementById("hud-overtakes"),
+        hudAdaptiveWrap: document.getElementById("hud-adaptive-wrap"),
+        hudSigma: document.getElementById("hud-sigma"),
+        hudProgressWrap: document.getElementById("hud-progress-wrap"),
+        hudProgress: document.getElementById("hud-progress"),
+        stageHint: document.getElementById("stage-hint"),
+
+        kpiGen: document.getElementById("kpi-gen"),
+        kpiArch: document.getElementById("kpi-arch"),
+        kpiBest: document.getElementById("kpi-best"),
+        kpiBestSub: document.getElementById("kpi-best-sub"),
+        kpiAvg: document.getElementById("kpi-avg"),
+        kpiStd: document.getElementById("kpi-std"),
+        kpiOvertakes: document.getElementById("kpi-overtakes"),
+        kpiStagnation: document.getElementById("kpi-stagnation"),
+        distGenLabel: document.getElementById("dist-gen-label"),
+        toast: document.getElementById("toast")
+      };
+
+      let toastTimer = null;
+      function showToast(msg) {
+        el.toast.textContent = msg;
+        el.toast.classList.add("visible");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.toast.classList.remove("visible"), 2400);
+      }
+
+      const game = new Game({
+        onResetCharts() {
+          charts.reset();
+          el.kpiAvg.textContent = "—";
+          el.kpiStd.textContent = "± 0.0 std dev";
+          el.kpiBest.textContent = "0.0";
+          el.kpiBestSub.textContent = "Waiting for Gen 1";
+          el.kpiOvertakes.textContent = "0";
+          el.kpiStagnation.textContent = "Exploring";
+          el.distGenLabel.textContent = "Latest generation";
+        },
+        onGenerationComplete(summary) {
+          charts.pushGeneration(summary);
+          el.kpiBest.textContent = summary.allTimeBest.toFixed(1);
+          el.kpiBestSub.textContent = `Gen ${summary.generation} best: ${summary.bestScore.toFixed(1)}`;
+          el.kpiAvg.textContent = summary.avgScore.toFixed(1);
+          el.kpiStd.textContent = `± ${summary.stdScore.toFixed(1)} std dev`;
+          el.kpiOvertakes.textContent = String(summary.bestOvertakes);
+          el.kpiStagnation.textContent =
+            summary.stagnationCount >= 3
+              ? `Boosted σ=${summary.effectiveMutationStrength.toFixed(2)}`
+              : "Improving";
+          el.distGenLabel.textContent = `Gen ${summary.generation} (${summary.scores.length} cars)`;
+          refreshBrainUI();
+        },
+        onModeChange(mode) {
+          el.tabEvo.classList.toggle("active", mode === "evolution");
+          el.tabWatch.classList.toggle("active", mode === "watch");
+          el.tabPlay.classList.toggle("active", mode === "play");
+          el.tabEvo.setAttribute("aria-selected", String(mode === "evolution"));
+          el.tabWatch.setAttribute("aria-selected", String(mode === "watch"));
+          el.tabPlay.setAttribute("aria-selected", String(mode === "play"));
+
+          el.btnNextGen.disabled = mode !== "evolution";
+          el.hudProgressWrap.hidden = mode !== "evolution";
+
+          if (mode === "play") {
+            el.stageHint.textContent = "Drive with Arrow keys or WASD · Race against your Best AI";
+          } else if (mode === "watch") {
+            el.stageHint.textContent = "Watching all-time champion drive solo on live traffic";
+          } else {
+            el.stageHint.textContent = "Elites preserved verbatim · Early exit when all crash";
+          }
+        },
+        onStatsUpdate(stats) {
+          const modeLabel = stats.paused
+            ? "PAUSED"
+            : stats.mode === "evolution"
+              ? "EVOLVING"
+              : stats.mode === "watch"
+                ? "WATCH BEST"
+                : "MANUAL PLAY";
+          el.hudMode.textContent = modeLabel;
+          el.hudMode.classList.toggle("paused", Boolean(stats.paused));
+          el.btnPause.textContent = stats.paused ? "Resume" : "Pause";
+
+          el.hudGen.textContent = String(stats.generation || "—");
+          el.kpiGen.textContent = String(stats.generation || "—");
+          el.hudAlive.textContent = `${stats.alive} / ${stats.total}`;
+          el.hudScore.textContent = stats.liveScore.toFixed(1);
+          el.hudOvertakes.textContent = String(stats.liveOvertakes);
+
+          if (stats.mode === "evolution" && stats.maxTicks > 0) {
+            const pct = clamp((stats.tick / stats.maxTicks) * 100, 0, 100);
+            el.hudProgress.style.width = `${pct.toFixed(1)}%`;
+            const showBoost = stats.stagnationCount >= 3;
+            el.hudAdaptiveWrap.hidden = !showBoost;
+            if (showBoost) {
+              el.hudSigma.textContent = stats.effectiveMutationStrength.toFixed(2);
+            }
+          } else {
+            el.hudAdaptiveWrap.hidden = true;
+          }
+        }
+      });
+
+      function readAiConfig() {
+        const numRay = parseInt(el.nRays.value, 10);
+        const numLayer = parseInt(el.nLayers.value, 10);
+        const numNeuron = parseInt(el.nNeurons.value, 10);
+        game.configAI(numRay, numLayer, numNeuron);
+        const dims = [numRay + 2, ...Array(numLayer).fill(numNeuron), 4];
+        el.kpiArch.textContent = dims.join(" → ");
+      }
+
+      function readEvoConfig() {
+        const rate = parseFloat(el.mutationRate.value);
+        const strength = parseFloat(el.mutationStrength.value);
+        el.mutationRateVal.textContent = `${Math.round(rate * 100)}%`;
+        el.mutationStrengthVal.textContent = strength.toFixed(2);
+
+        game.configEvo({
+          trafficMode: el.trafficMode.value,
+          populationSize: parseInt(el.popSize.value, 10),
+          selectionMethod: el.selectionMethod.value,
+          mutation: el.mutation.checked,
+          crossover: el.crossover.checked,
+          adaptiveMutation: el.adaptiveMutation.checked,
+          mutationRate: rate,
+          mutationStrength: strength
+        });
+      }
+
+      function refreshBrainUI() {
+        const record = game.getBestBrainRecord();
+        const hasBrain = Boolean(record && record.brain);
+        el.tabWatch.disabled = !hasBrain;
+        el.btnSaveBrain.disabled = !hasBrain;
+        el.btnSeedEvo.disabled = !hasBrain;
+        el.btnExportBrain.disabled = !hasBrain;
+        el.btnClearBrain.disabled = !hasBrain;
+
+        if (hasBrain) {
+          const dims = record.brain.getStructure().join("→");
+          el.brainStatus.textContent = `Best ${record.score.toFixed(1)} · Gen ${record.generation || "?"} · [${dims}]`;
+        } else {
+          el.brainStatus.textContent = "No champion saved yet";
+        }
+      }
+
+      // Wire controls
+      el.btnStartEvo.addEventListener("click", () => {
+        readAiConfig();
+        readEvoConfig();
+        game.startEvolution(false);
+        refreshBrainUI();
+      });
+
+      el.btnPause.addEventListener("click", () => game.togglePause());
+      el.btnNextGen.addEventListener("click", () => game.skipGeneration());
+
+      el.speedBtns.forEach(btn => {
+        btn.addEventListener("click", () => {
+          const spd = parseInt(btn.dataset.speed, 10);
+          game.setSimSpeed(spd);
+          el.speedBtns.forEach(b => b.classList.toggle("active", b === btn));
+          el.speedReadout.textContent = spd >= 20 ? "Max" : `${spd}×`;
+        });
+      });
+
+      [el.trafficMode, el.popSize, el.selectionMethod, el.mutation, el.crossover, el.adaptiveMutation].forEach(input => {
+        input.addEventListener("change", () => {
+          readEvoConfig();
+          if (input === el.trafficMode && game.mode === "evolution") {
+            showToast(`Traffic mode: ${el.trafficMode.options[el.trafficMode.selectedIndex].text} (applies next gen)`);
+          }
+        });
+      });
+
+      [el.mutationRate, el.mutationStrength].forEach(slider => {
+        slider.addEventListener("input", readEvoConfig);
+      });
+
+      [el.nRays, el.nLayers, el.nNeurons].forEach(sel => {
+        sel.addEventListener("change", () => {
+          readAiConfig();
+          readEvoConfig();
+          if (game.mode === "evolution") {
+            game.startEvolution(false);
+            showToast("Architecture updated — started fresh evolution");
+          } else if (game.mode === "play") {
+            game.startManualPlay(true);
+          }
+        });
+      });
+
+      // Mode tabs
+      el.tabEvo.addEventListener("click", () => {
+        readAiConfig();
+        readEvoConfig();
+        game.startEvolution(false);
+      });
+
+      el.tabWatch.addEventListener("click", () => {
+        if (!game.watchBestAI()) {
+          showToast("Evolve or import a brain first");
+        }
+      });
+
+      el.tabPlay.addEventListener("click", () => {
+        readAiConfig();
+        readEvoConfig();
+        game.startManualPlay(true);
+      });
+
+      // Brain persistence
+      el.btnSaveBrain.addEventListener("click", () => {
+        const saved = game.saveBestBrainToStorage();
+        if (saved) {
+          refreshBrainUI();
+          showToast(`Saved champion (score ${saved.score.toFixed(1)}) to browser storage`);
+        }
+      });
+
+      el.btnSeedEvo.addEventListener("click", () => {
+        const record = game.getBestBrainRecord();
+        if (!record) return;
+        if (record.aiConfig) {
+          el.nRays.value = String(record.aiConfig.numRay);
+          el.nLayers.value = String(record.aiConfig.hiddenLayer.length);
+          el.nNeurons.value = String(record.aiConfig.hiddenLayer[0] || 8);
+        }
+        readAiConfig();
+        readEvoConfig();
+        game.startEvolution(true);
+        showToast("Seeded new evolution from champion brain");
+      });
+
+      el.btnExportBrain.addEventListener("click", () => {
+        const payload = game.saveBestBrainToStorage();
+        if (!payload) return;
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `sdc-brain-score-${payload.score.toFixed(1)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("Exported champion brain JSON");
+      });
+
+      el.btnImportBrain.addEventListener("click", () => el.importFileInput.click());
+      el.importFileInput.addEventListener("change", event => {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const payload = JSON.parse(String(reader.result));
+            const rec = game.importBrainPayload(payload);
+            if (rec.aiConfig) {
+              el.nRays.value = String(rec.aiConfig.numRay);
+              el.nLayers.value = String(rec.aiConfig.hiddenLayer.length);
+              el.nNeurons.value = String(rec.aiConfig.hiddenLayer[0] || 8);
+              readAiConfig();
+            }
+            refreshBrainUI();
+            showToast(`Imported brain (score ${rec.score.toFixed(1)})`);
+          } catch (err) {
+            showToast("Invalid brain JSON file");
+          }
+          el.importFileInput.value = "";
+        };
+        reader.readAsText(file);
+      });
+
+      el.btnClearBrain.addEventListener("click", () => {
+        game.clearSavedBrain();
+        refreshBrainUI();
+        showToast("Cleared saved brain");
+      });
+
+      // Theme toggle synced with main portfolio
+      el.themeToggle.addEventListener("click", () => {
+        const current = document.documentElement.getAttribute("data-theme");
+        const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        const next = current ? (current === "dark" ? "light" : "dark") : (prefersDark ? "light" : "dark");
+        document.documentElement.setAttribute("data-theme", next);
+        try {
+          localStorage.setItem("sk-theme", next);
+        } catch (e) {}
+        charts.updateTheme();
+      });
+
+      // Boot right into live evolution
+      readAiConfig();
+      readEvoConfig();
+      refreshBrainUI();
+      game.startEvolution(false);
+
+      // Expose for quick console debugging
+      window.sdcGame = game;
+    });
+  </script>
 </body>
+</html>
